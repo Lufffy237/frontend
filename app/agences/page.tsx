@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Navigation, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import dynamicImport from 'next/dynamic';
 
@@ -41,6 +41,7 @@ export default function AgenciesPage() {
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedType, setSelectedType] = useState<'ALL' | AgencyType>('ALL');
   const [selectedAgencyId, setSelectedAgencyId] = useState<string | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
 
   useEffect(() => {
     const fetchAgencies = async () => {
@@ -122,13 +123,15 @@ export default function AgenciesPage() {
     setSelectedAgencyId((prev) => (prev === id ? null : id));
   }, []);
 
+  // ✅ FONCTION DE GÉOLOCALISATION (réutilisable)
   const handleFindNearest = useCallback(() => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.geolocation) {
       toast.error('La géolocalisation n\'est pas supportée par votre navigateur');
       return;
     }
 
-    toast.loading('Recherche de l\'agence la plus proche...');
+    setIsLocating(true);
+    toast.loading('Recherche de l\'agence la plus proche...', { id: 'locate' });
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
@@ -136,8 +139,9 @@ export default function AgenciesPage() {
         const agenciesWithCoords = agencies.filter(a => a.latitude && a.longitude);
         
         if (agenciesWithCoords.length === 0) {
-          toast.dismiss();
+          toast.dismiss('locate');
           toast.error('Aucune agence avec des coordonnées GPS disponibles.');
+          setIsLocating(false);
           return;
         }
 
@@ -158,14 +162,16 @@ export default function AgenciesPage() {
           }
         });
 
-        toast.dismiss();
-        toast.success(`Agence la plus proche : ${nearestAgency.name} (${minDistance.toFixed(1)} km)`);
+        toast.dismiss('locate');
+        toast.success(`Agence la plus proche : ${nearestAgency.name} (${minDistance.toFixed(1)} km)`, { duration: 4000 });
         setSelectedCountry(nearestAgency.country);
         setSelectedCity(nearestAgency.city);
         setSelectedAgencyId(nearestAgency.id);
+        setIsLocating(false);
       },
       (error) => {
-        toast.dismiss();
+        toast.dismiss('locate');
+        setIsLocating(false);
         if (error.code === error.PERMISSION_DENIED) {
           toast.error('Géolocalisation refusée. Veuillez sélectionner manuellement un pays et une ville.');
         } else {
@@ -196,8 +202,10 @@ export default function AgenciesPage() {
 
   return (
     <div className="min-h-screen bg-surface">
+      {/* ✅ HERO avec bouton de géolocalisation bien visible */}
       <AgencyHero onFindNearest={handleFindNearest} stats={globalStats} />
 
+      {/* ✅ FILTRES */}
       <AgencyFilters
         search={search}
         onSearchChange={setSearch}
@@ -211,9 +219,9 @@ export default function AgenciesPage() {
         onTypeChange={setSelectedType}
       />
 
-      {/* ✅ SECTION RESPONSIVE : adaptée à tous les écrans */}
+      {/* ✅ SECTION PRINCIPALE : Layout fluide */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 md:py-8">
-        {/* Titre responsive */}
+        {/* Titre */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-4 md:mb-6">
           <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-secondary mb-1 md:mb-2">
             NOTRE RÉSEAU D'AGENCES
@@ -223,14 +231,10 @@ export default function AgenciesPage() {
           </p>
         </motion.div>
 
-        {/* ✅ GRILLE RESPONSIVE : 
-            - Mobile (default) : 1 colonne (liste au-dessus, carte en-dessous)
-            - Tablette (md) : 1 colonne mais avec hauteurs réduites
-            - Desktop (lg) : 5 colonnes (2 pour liste, 3 pour carte)
-        */}
+        {/* ✅ GRILLE RESPONSIVE : Liste + Carte */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
           
-          {/* ✅ LISTE DES AGENCES : prend toute la largeur sur mobile/tablette */}
+          {/* LISTE DES AGENCES */}
           <motion.div 
             initial={{ opacity: 0, x: -20 }} 
             animate={{ opacity: 1, x: 0 }} 
@@ -245,7 +249,7 @@ export default function AgenciesPage() {
                 </p>
               </div>
 
-              {/* Liste scrollable avec hauteur adaptative */}
+              {/* Liste scrollable */}
               <div className="max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
                 <AnimatePresence mode="popLayout">
                   {filteredAgencies.length > 0 ? (
@@ -279,14 +283,13 @@ export default function AgenciesPage() {
             </div>
           </motion.div>
 
-          {/* ✅ CARTE : prend toute la largeur sur mobile/tablette */}
+          {/* CARTE */}
           <motion.div 
             initial={{ opacity: 0, x: 20 }} 
             animate={{ opacity: 1, x: 0 }} 
             transition={{ duration: 0.5, delay: 0.1 }} 
             className="lg:col-span-3 w-full"
           >
-            {/* Hauteur adaptative : plus petite sur mobile, plus grande sur desktop */}
             <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[350px] sm:h-[400px] md:h-[500px] lg:h-[600px]">
               <AgencyMap 
                 agencies={safeAgenciesForMap} 
@@ -297,6 +300,30 @@ export default function AgenciesPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* ✅ BOUTON FLOTTANT DE GÉOLOCALISATION (toujours visible) */}
+      <motion.button
+        onClick={handleFindNearest}
+        disabled={isLocating}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-[9999] flex items-center gap-2 px-4 py-3 sm:px-6 sm:py-4 bg-[#FF6600] text-white rounded-full shadow-2xl hover:bg-[#e65c00] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group"
+        title="Trouver l'agence la plus proche"
+      >
+        {isLocating ? (
+          <>
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm sm:text-base font-semibold">Localisation...</span>
+          </>
+        ) : (
+          <>
+            <Navigation className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
+            <span className="text-sm sm:text-base font-semibold">Agence la plus proche</span>
+          </>
+        )}
+      </motion.button>
 
       <FloatingButtons />
     </div>
