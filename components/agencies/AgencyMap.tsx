@@ -4,8 +4,24 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { toast } from 'sonner';
-import { Navigation, MapPin } from 'lucide-react';
+import { Navigation, MapPin, X } from 'lucide-react';
 import { Agency } from '@/lib/agencies';
+
+// ✅ Import CSS Leaflet Routing Machine (via CDN dans le composant)
+if (typeof window !== 'undefined') {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css';
+  if (!document.querySelector(`link[href="${link.href}"]`)) {
+    document.head.appendChild(link);
+  }
+
+  const script = document.createElement('script');
+  script.src = 'https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.min.js';
+  if (!document.querySelector(`script[src="${script.src}"]`)) {
+    document.head.appendChild(script);
+  }
+}
 
 interface AgencyMapProps {
   agencies: Agency[];
@@ -21,7 +37,7 @@ L.Icon.Default.mergeOptions({
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 
-// ✅ Icône personnalisée pour la position utilisateur (cercle bleu)
+// ✅ Icône personnalisée pour la position utilisateur (cercle bleu pulsant)
 const userIcon = L.divIcon({
   className: 'custom-user-marker',
   html: `
@@ -61,6 +77,20 @@ const userIcon = L.divIcon({
   iconAnchor: [12, 12],
 });
 
+// ✅ Icône pour l'agence destination (drapeau orange)
+const agencyIcon = L.divIcon({
+  className: 'custom-agency-marker',
+  html: `
+    <div style="position: relative; width: 32px; height: 32px;">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="#FF6600" stroke="white" stroke-width="1.5">
+        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+      </svg>
+    </div>
+  `,
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+});
+
 // ✅ FORMULE DE HAVERSINE : calcule la distance entre 2 points GPS (en km)
 function getDistanceFromLatLonInKm(
   lat1: number, lon1: number,
@@ -86,8 +116,85 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersRef = useRef<L.Marker[]>([]);
   const userMarkerRef = useRef<L.Marker | null>(null);
+  const routingControlRef = useRef<any>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
+  const [showRoute, setShowRoute] = useState(false);
+  const [routeInfo, setRouteInfo] = useState<{ distance: string; duration: string } | null>(null);
+
+  // ✅ Fonction pour supprimer l'itinéraire
+  const clearRoute = () => {
+    if (routingControlRef.current && mapInstanceRef.current) {
+      mapInstanceRef.current.removeControl(routingControlRef.current);
+      routingControlRef.current = null;
+    }
+    setShowRoute(false);
+    setRouteInfo(null);
+  };
+
+  // ✅ Fonction pour calculer et afficher l'itinéraire
+  const calculateRoute = (userLat: number, userLng: number, agencyLat: number, agencyLng: number) => {
+    if (!mapInstanceRef.current) return;
+
+    // Supprimer l'ancien itinéraire s'il existe
+    clearRoute();
+
+    // Attendre que Leaflet Routing Machine soit chargé
+    const checkRouting = setInterval(() => {
+      if ((window as any).L && (window as any).L.Routing) {
+        clearInterval(checkRouting);
+
+        const L = (window as any).L;
+        const routingControl = L.Routing.control({
+          waypoints: [
+            L.latLng(userLat, userLng),
+            L.latLng(agencyLat, agencyLng),
+          ],
+          routeWhileDragging: false,
+          showAlternatives: false,
+          fitSelectedRoutes: true,
+          lineOptions: {
+            styles: [
+              { color: '#FF6600', opacity: 0.8, weight: 6 },
+              { color: '#FF8533', opacity: 0.5, weight: 4 },
+            ],
+          },
+          createMarker: () => null, // On utilise nos propres marqueurs
+          addWaypoints: false,
+          draggableWaypoints: false,
+          language: 'fr', // Instructions en français
+        }).addTo(mapInstanceRef.current);
+
+        routingControlRef.current = routingControl;
+
+        // Récupérer les infos de l'itinéraire
+        routingControl.on('routesfound', (e: any) => {
+          const route = e.routes[0];
+          const distanceKm = (route.summary.totalDistance / 1000).toFixed(1);
+          const durationMin = Math.round(route.summary.totalTime / 60);
+
+          setRouteInfo({
+            distance: `${distanceKm} km`,
+            duration: durationMin < 60 ? `${durationMin} min` : `${Math.floor(durationMin / 60)}h ${durationMin % 60}min`,
+          });
+
+          toast.success(`Itinéraire calculé : ${distanceKm} km en ${durationMin} min`, {
+            duration: 3000,
+          });
+        });
+
+        routingControl.on('routingerror', () => {
+          toast.error('Impossible de calculer l\'itinéraire');
+          clearRoute();
+        });
+
+        setShowRoute(true);
+      }
+    }, 100);
+
+    // Timeout de sécurité
+    setTimeout(() => clearInterval(checkRouting), 5000);
+  };
 
   useEffect(() => {
     if (!mapRef.current) return;
@@ -162,7 +269,7 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
     };
   }, [agencies, selectedAgencyId, onSelectAgency, userPosition]);
 
-  // ✅ FONCTION PRINCIPALE : Trouver l'agence la plus proche
+  // ✅ FONCTION PRINCIPALE : Trouver l'agence la plus proche + afficher l'itinéraire
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
       toast.error('La géolocalisation n\'est pas supportée par votre navigateur');
@@ -192,7 +299,6 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
         let closestAgency: Agency | null = null;
         let minDistance = Infinity;
 
-        // ✅ CORRECTION : for...of au lieu de forEach pour que TypeScript suive l'assignation
         for (const agency of agencies) {
           if (agency.latitude && agency.longitude) {
             const distance = getDistanceFromLatLonInKm(userLat, userLng, agency.latitude, agency.longitude);
@@ -211,6 +317,11 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
             { id: 'locate', duration: 4000 }
           );
           onSelectAgency(closestAgency.id);
+
+          // ✅ Calculer automatiquement l'itinéraire
+          setTimeout(() => {
+            calculateRoute(userLat, userLng, closestAgency!.latitude!, closestAgency!.longitude!);
+          }, 1000);
         } else {
           toast.info('Aucune agence trouvée à proximité', { id: 'locate' });
         }
@@ -247,6 +358,7 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
     <div className="relative w-full h-full" style={{ minHeight: '400px' }}>
       <div ref={mapRef} className="w-full h-full rounded-lg z-0" />
 
+      {/* Bouton flottant "Me localiser" */}
       <button
         onClick={handleLocateMe}
         disabled={isLocating}
@@ -266,14 +378,72 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
         )}
       </button>
 
+      {/* Indicateur de position + infos itinéraire */}
       {userPosition && (
-        <div className="absolute top-4 left-4 z-[1000] bg-white/95 backdrop-blur-sm rounded-lg shadow-md px-4 py-2 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-[#FF6600]" />
-          <span className="text-xs font-medium text-gray-700">
-            Position détectée
-          </span>
+        <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
+          <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-md px-4 py-2 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-[#FF6600]" />
+            <span className="text-xs font-medium text-gray-700">
+              Position détectée
+            </span>
+          </div>
+
+          {/* Infos de l'itinéraire */}
+          {routeInfo && showRoute && (
+            <div className="bg-[#FF6600] text-white rounded-lg shadow-md px-4 py-3 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs opacity-90">Distance</div>
+                <div className="text-lg font-bold">{routeInfo.distance}</div>
+              </div>
+              <div className="h-8 w-px bg-white/30" />
+              <div>
+                <div className="text-xs opacity-90">Durée</div>
+                <div className="text-lg font-bold">{routeInfo.duration}</div>
+              </div>
+              <button
+                onClick={clearRoute}
+                className="ml-2 p-1 hover:bg-white/20 rounded transition-colors"
+                title="Supprimer l'itinéraire"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
         </div>
       )}
+
+      {/* Styles personnalisés pour Leaflet Routing Machine */}
+      <style>{`
+        .leaflet-routing-container {
+          background: white !important;
+          border-radius: 8px !important;
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+          max-height: 300px !important;
+          overflow-y: auto !important;
+          font-family: system-ui, sans-serif !important;
+        }
+        .leaflet-routing-alt {
+          padding: 12px !important;
+        }
+        .leaflet-routing-alt h3 {
+          color: #FF6600 !important;
+          font-weight: bold !important;
+          margin-bottom: 8px !important;
+        }
+        .leaflet-routing-alt table {
+          width: 100% !important;
+          font-size: 12px !important;
+        }
+        .leaflet-routing-alt tr {
+          border-bottom: 1px solid #eee !important;
+        }
+        .leaflet-routing-alt td {
+          padding: 6px 4px !important;
+        }
+        .leaflet-routing-icon {
+          color: #FF6600 !important;
+        }
+      `}</style>
     </div>
   );
 }
