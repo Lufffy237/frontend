@@ -12,7 +12,6 @@ export default function HomePage() {
     <div className="min-h-screen">
       <HeroSlider />
       <WelcomeSection />
-      <KeyFigures />
       <ExcellenceSection />
       <NetworkSection />
       <PartnersSection />
