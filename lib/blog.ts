@@ -94,7 +94,7 @@ export interface BlogPost {
       category: 'conseils',
       categoryLabel: 'Conseils d\'Experts',
       image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=600&fit=crop',
-      author: 'Ã‰quipe Technique',
+      author: 'Equipe Technique',
       publishedAt: '2026-09-10',
       readTime: '7 min',
       tags: ['Conseils', 'Entretien', 'Vêtements'],

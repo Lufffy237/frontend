@@ -7,7 +7,7 @@ export interface NavItem {
   export const NAV_ITEMS: NavItem[] = [
     { label: 'Accueil', href: '/' },
     { label: 'Services', href: '/services' },
-    { label: '€ propos', href: '/a-propos' },
+    { label: 'A propos', href: '/a-propos' },
     { label: 'Blog / Info', href: '/blog' },
     { label: 'Carrières', href: '/carrieres' },
     { label: 'Galerie', href: '/galerie' },
@@ -29,7 +29,7 @@ export interface NavItem {
   export const FOOTER_COMPANY = [
     { label: 'Notre histoire', href: '/a-propos#histoire' },
     { label: 'Mot du fondateur', href: '/a-propos#fondateur' },
-    { label: 'Ã‰quipe dirigeante', href: '/a-propos#equipe' },
+    { label: 'Equipe dirigeante', href: '/a-propos#equipe' },
     { label: 'Savoir-faire', href: '/a-propos#savoir-faire' },
   ];
   

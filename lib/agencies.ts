@@ -296,7 +296,7 @@ export const AGENCIES: Agency[] = [
     id: '20',
     name: 'Agence du Centre',
     type: 'AGENCY',
-    country: 'Guinée Ã‰quatoriale',
+    country: 'Guinée Equatoriale',
     city: 'Malabo',
     province: 'Bioko Norte',
     address: 'Avenue de la Libertad',
@@ -328,7 +328,7 @@ export const COUNTRIES_LIST = [
   'Tchad',
   'Congo',
   'RDC',
-  'Guinée Ã‰quatoriale',
+  'Guinée quatoriale',
 ];
 
 export const AGENCY_TYPE_LABELS: Record<AgencyType, string> = {
