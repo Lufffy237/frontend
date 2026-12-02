@@ -48,8 +48,7 @@ export default function AgenciesPage() {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         const targetUrl = `${apiUrl}/api/agencies/public`;
         
-        // ðŸ•µï¸â€â™‚ï¸ PREUVE : On affiche l'URL exacte qui va être appelée dans la console du navigateur
-        console.log("ðŸ” URL appelée par le frontend :", targetUrl);
+        console.log("🔍 URL appelée par le frontend :", targetUrl);
 
         const res = await fetch(targetUrl);
         
@@ -59,8 +58,7 @@ export default function AgenciesPage() {
         
         const data = await res.json();
         
-        // ðŸ•µï¸â€â™‚ï¸ PREUVE : On affiche la réponse du backend
-        console.log("âœ… Réponse du backend :", data);
+        console.log("✅ Réponse du backend :", data);
 
         if (data.success) {
           setAgencies(data.data);
@@ -68,7 +66,7 @@ export default function AgenciesPage() {
           throw new Error(data.message || 'Erreur inconnue');
         }
       } catch (error) {
-        console.error('âŒ Erreur de chargement des agences:', error);
+        console.error('❌ Erreur de chargement des agences:', error);
         toast.error('Impossible de charger la liste des agences.');
       } finally {
         setLoading(false);
@@ -213,32 +211,67 @@ export default function AgenciesPage() {
         onTypeChange={setSelectedType}
       />
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-2">NOTRE RÉSEAU D'AGENCES</h2>
-          <p className="text-muted italic">Où nous trouver en Afrique Centrale</p>
+      {/* ✅ SECTION RESPONSIVE : adaptée à tous les écrans */}
+      <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 md:py-8">
+        {/* Titre responsive */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-4 md:mb-6">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-secondary mb-1 md:mb-2">
+            NOTRE RÉSEAU D'AGENCES
+          </h2>
+          <p className="text-xs sm:text-sm md:text-base text-muted italic">
+            Où nous trouver en Afrique Centrale
+          </p>
         </motion.div>
 
-        <div className="grid lg:grid-cols-5 gap-6">
-          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }} className="lg:col-span-2">
+        {/* ✅ GRILLE RESPONSIVE : 
+            - Mobile (default) : 1 colonne (liste au-dessus, carte en-dessous)
+            - Tablette (md) : 1 colonne mais avec hauteurs réduites
+            - Desktop (lg) : 5 colonnes (2 pour liste, 3 pour carte)
+        */}
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
+          
+          {/* ✅ LISTE DES AGENCES : prend toute la largeur sur mobile/tablette */}
+          <motion.div 
+            initial={{ opacity: 0, x: -20 }} 
+            animate={{ opacity: 1, x: 0 }} 
+            transition={{ duration: 0.5 }} 
+            className="lg:col-span-2 w-full"
+          >
             <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border">
-              <div className="bg-primary text-white px-4 py-3">
-                <p className="text-sm font-semibold">Nombre d'agences : <span className="text-lg font-bold">{filteredAgencies.length}</span></p>
+              {/* Header avec compteur */}
+              <div className="bg-primary text-white px-3 sm:px-4 py-2 sm:py-3">
+                <p className="text-xs sm:text-sm font-semibold">
+                  Nombre d'agences : <span className="text-base sm:text-lg font-bold">{filteredAgencies.length}</span>
+                </p>
               </div>
 
-              <div className="max-h-[600px] overflow-y-auto">
+              {/* Liste scrollable avec hauteur adaptative */}
+              <div className="max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
                 <AnimatePresence mode="popLayout">
                   {filteredAgencies.length > 0 ? (
                     filteredAgencies.map((agency) => {
-                      const safeAgency = { ...agency, province: agency.province || '', phone: agency.phone || '', email: agency.email || '', hours: agency.hours || '', latitude: agency.latitude || 0, longitude: agency.longitude || 0 };
+                      const safeAgency = { 
+                        ...agency, 
+                        province: agency.province || '', 
+                        phone: agency.phone || '', 
+                        email: agency.email || '', 
+                        hours: agency.hours || '', 
+                        latitude: agency.latitude || 0, 
+                        longitude: agency.longitude || 0 
+                      };
                       return (
-                        <AgencyCard key={agency.id} agency={safeAgency} isSelected={selectedAgencyId === agency.id} onSelect={handleSelectAgency} />
+                        <AgencyCard 
+                          key={agency.id} 
+                          agency={safeAgency} 
+                          isSelected={selectedAgencyId === agency.id} 
+                          onSelect={handleSelectAgency} 
+                        />
                       );
                     })
                   ) : (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 text-center">
-                      <p className="text-muted">Aucune agence publiée pour le moment.</p>
-                      <p className="text-sm text-muted mt-2">Connectez-vous au panneau d'administration pour en ajouter une.</p>
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 sm:p-8 text-center">
+                      <p className="text-sm sm:text-base text-muted">Aucune agence publiée pour le moment.</p>
+                      <p className="text-xs sm:text-sm text-muted mt-2">Connectez-vous au panneau d'administration pour en ajouter une.</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -246,9 +279,20 @@ export default function AgenciesPage() {
             </div>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5, delay: 0.1 }} className="lg:col-span-3">
-            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[600px]">
-              <AgencyMap agencies={safeAgenciesForMap} selectedAgencyId={selectedAgencyId} onSelectAgency={handleSelectAgency} />
+          {/* ✅ CARTE : prend toute la largeur sur mobile/tablette */}
+          <motion.div 
+            initial={{ opacity: 0, x: 20 }} 
+            animate={{ opacity: 1, x: 0 }} 
+            transition={{ duration: 0.5, delay: 0.1 }} 
+            className="lg:col-span-3 w-full"
+          >
+            {/* Hauteur adaptative : plus petite sur mobile, plus grande sur desktop */}
+            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[350px] sm:h-[400px] md:h-[500px] lg:h-[600px]">
+              <AgencyMap 
+                agencies={safeAgenciesForMap} 
+                selectedAgencyId={selectedAgencyId} 
+                onSelectAgency={handleSelectAgency} 
+              />
             </div>
           </motion.div>
         </div>

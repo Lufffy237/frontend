@@ -285,7 +285,7 @@ export default function AboutPage() {
               transition={{ duration: 0.7, delay: 0.2 }}
             >
               <h2 className="text-3xl md:text-4xl font-bold text-secondary mb-6">
-                Le Mot du Fondateur
+                Le Mot du Directeur General
               </h2>
 
               <div className="relative pl-6 border-l-4 border-primary mb-6">
