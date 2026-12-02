@@ -1,10 +1,10 @@
 'use client';
-
+import { motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { toast } from 'sonner';
-import { Navigation, MapPin, X } from 'lucide-react';
+import { Navigation, MapPin, X, Route } from 'lucide-react';
 import { Agency } from '@/lib/agencies';
 
 // ✅ Import CSS Leaflet Routing Machine (via CDN dans le composant)
@@ -75,20 +75,6 @@ const userIcon = L.divIcon({
   `,
   iconSize: [24, 24],
   iconAnchor: [12, 12],
-});
-
-// ✅ Icône pour l'agence destination (drapeau orange)
-const agencyIcon = L.divIcon({
-  className: 'custom-agency-marker',
-  html: `
-    <div style="position: relative; width: 32px; height: 32px;">
-      <svg viewBox="0 0 24 24" width="32" height="32" fill="#FF6600" stroke="white" stroke-width="1.5">
-        <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
-      </svg>
-    </div>
-  `,
-  iconSize: [32, 32],
-  iconAnchor: [16, 32],
 });
 
 // ✅ FORMULE DE HAVERSINE : calcule la distance entre 2 points GPS (en km)
@@ -175,9 +161,7 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
             duration: durationMin < 60 ? `${durationMin} min` : `${Math.floor(durationMin / 60)}h ${durationMin % 60}min`,
           });
 
-          toast.success(`Itinéraire calculé : ${distanceKm} km en ${durationMin} min`, {
-            duration: 3000,
-          });
+          toast.success(`Itinéraire calculé : ${distanceKm} km en ${durationMin} min`, { duration: 3000 });
         });
 
         routingControl.on('routingerror', () => {
@@ -349,69 +333,91 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
     );
   };
 
+  // ✅ Bouton "Itinéraire" manuel (quand une agence est sélectionnée ET position connue)
+  const handleShowRoute = () => {
+    if (!userPosition) {
+      handleLocateMe();
+      return;
+    }
+    const selected = agencies.find((a) => a.id === selectedAgencyId);
+    if (selected && selected.latitude && selected.longitude) {
+      calculateRoute(userPosition.lat, userPosition.lng, selected.latitude, selected.longitude);
+    } else {
+      toast.error('L\'agence sélectionnée n\'a pas de coordonnées GPS.');
+    }
+  };
+
   return (
     <div className="relative w-full h-full" style={{ minHeight: '400px' }}>
       <div ref={mapRef} className="w-full h-full rounded-lg z-0" />
 
-      {/* ✅ BOUTON FLOTTANT RESPONSIVE : Bien visible sur mobile */}
+      {/* ✅ BOUTON PRINCIPAL "Agence la plus proche" — ULTRA-VISIBLE SUR MOBILE */}
       <button
         onClick={handleLocateMe}
         disabled={isLocating}
-        className="
-          /* Mobile : Fixed en bas, plein largeur */
-          fixed bottom-20 left-4 right-4 z-[1000] 
-          sm:absolute sm:bottom-6 sm:right-6 sm:left-auto sm:w-auto
-          flex items-center justify-center gap-2 
-          px-6 py-4 sm:px-4 sm:py-3 
-          bg-[#FF6600] text-white 
-          rounded-full sm:rounded-full
-          shadow-2xl hover:bg-[#e65c00] 
-          transition-all duration-300 
-          disabled:opacity-50 disabled:cursor-not-allowed 
-          group
-          text-base sm:text-sm
-          font-bold sm:font-semibold
-        "
+        className="absolute z-[1000] flex items-center gap-2 sm:gap-3 bg-[#FF6600] text-white rounded-full font-bold shadow-[0_8px_30px_rgba(255,102,0,0.5)] hover:bg-[#e65c00] active:scale-95 transition-all duration-300 disabled:opacity-60 disabled:cursor-wait group
+                   /* Positionnement mobile : au-dessus des FloatingButtons */
+                   bottom-24 left-1/2 -translate-x-1/2 px-5 py-4 text-sm
+                   /* Positionnement desktop : en bas à droite */
+                   sm:bottom-6 sm:left-auto sm:right-6 sm:-translate-x-0 sm:px-6 sm:py-4 sm:text-base"
         title="Trouver l'agence la plus proche"
       >
+        {/* Anneau animé pour attirer l'œil sur mobile */}
+        <span className="absolute inset-0 rounded-full bg-[#FF6600] opacity-30 animate-ping pointer-events-none" />
+        
         {isLocating ? (
           <>
-            <div className="w-6 h-6 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            <span>Localisation...</span>
+            <div className="relative w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <span className="relative">Localisation...</span>
           </>
         ) : (
           <>
-            <Navigation className="w-6 h-6 sm:w-4 sm:h-4 group-hover:rotate-45 transition-transform duration-300" />
-            <span>Agence la plus proche</span>
+            <Navigation className="relative w-5 h-5 sm:w-6 sm:h-6 group-hover:rotate-45 transition-transform duration-300" />
+            <span className="relative">Agence la plus proche</span>
           </>
         )}
       </button>
 
-      {/* Indicateur de position + infos itinéraire */}
+      {/* ✅ BOUTON SECONDAIRE "Itinéraire" — apparaît quand une agence est sélectionnée */}
+      {selectedAgencyId && userPosition && !showRoute && (
+        <motion.button
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          onClick={handleShowRoute}
+          className="absolute z-[1000] flex items-center gap-2 bg-white text-[#FF6600] border-2 border-[#FF6600] rounded-full font-bold shadow-lg hover:bg-[#FF6600] hover:text-white active:scale-95 transition-all duration-300
+                     bottom-40 left-1/2 -translate-x-1/2 px-4 py-3 text-sm
+                     sm:bottom-20 sm:left-auto sm:right-6 sm:-translate-x-0 sm:px-5 sm:py-3 sm:text-base"
+          title="Calculer l'itinéraire vers cette agence"
+        >
+          <Route className="w-5 h-5" />
+          <span>Itinéraire</span>
+        </motion.button>
+      )}
+
+      {/* ✅ INDICATEURS EN HAUT (position + infos itinéraire) */}
       {userPosition && (
-        <div className="absolute top-4 left-4 z-[1000] flex flex-col gap-2">
-          <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-md px-4 py-2 flex items-center gap-2">
+        <div className="absolute top-3 left-3 right-3 sm:top-4 sm:left-4 sm:right-auto z-[1000] flex flex-col gap-2">
+          <div className="bg-white/95 backdrop-blur-sm rounded-lg shadow-md px-3 py-2 sm:px-4 sm:py-2 flex items-center gap-2 w-fit">
             <MapPin className="w-4 h-4 text-[#FF6600]" />
-            <span className="text-xs font-medium text-gray-700">
+            <span className="text-xs sm:text-sm font-medium text-gray-700">
               Position détectée
             </span>
           </div>
 
-          {/* Infos de l'itinéraire */}
           {routeInfo && showRoute && (
-            <div className="bg-[#FF6600] text-white rounded-lg shadow-md px-4 py-3 flex items-center justify-between gap-3">
+            <div className="bg-[#FF6600] text-white rounded-lg shadow-md px-3 py-2 sm:px-4 sm:py-3 flex items-center justify-between gap-3 w-fit max-w-full">
               <div>
-                <div className="text-xs opacity-90">Distance</div>
-                <div className="text-lg font-bold">{routeInfo.distance}</div>
+                <div className="text-[10px] sm:text-xs opacity-90">Distance</div>
+                <div className="text-base sm:text-lg font-bold">{routeInfo.distance}</div>
               </div>
               <div className="h-8 w-px bg-white/30" />
               <div>
-                <div className="text-xs opacity-90">Durée</div>
-                <div className="text-lg font-bold">{routeInfo.duration}</div>
+                <div className="text-[10px] sm:text-xs opacity-90">Durée</div>
+                <div className="text-base sm:text-lg font-bold">{routeInfo.duration}</div>
               </div>
               <button
                 onClick={clearRoute}
-                className="ml-2 p-1 hover:bg-white/20 rounded transition-colors"
+                className="ml-1 sm:ml-2 p-1.5 hover:bg-white/20 rounded transition-colors"
                 title="Supprimer l'itinéraire"
               >
                 <X className="w-4 h-4" />
@@ -451,6 +457,13 @@ export function AgencyMap({ agencies, selectedAgencyId, onSelectAgency }: Agency
         }
         .leaflet-routing-icon {
           color: #FF6600 !important;
+        }
+        /* Cacher le panneau d'itinéraire sur très petits écrans pour éviter les chevauchements */
+        @media (max-width: 640px) {
+          .leaflet-routing-container {
+            max-height: 180px !important;
+            font-size: 11px !important;
+          }
         }
       `}</style>
     </div>
