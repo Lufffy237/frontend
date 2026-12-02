@@ -302,28 +302,7 @@ export default function AgenciesPage() {
       </section>
 
       {/* ✅ BOUTON FLOTTANT DE GÉOLOCALISATION (toujours visible) */}
-      <motion.button
-        onClick={handleFindNearest}
-        disabled={isLocating}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-[9999] flex items-center gap-2 px-4 py-3 sm:px-6 sm:py-4 bg-[#FF6600] text-white rounded-full shadow-2xl hover:bg-[#e65c00] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group"
-        title="Trouver l'agence la plus proche"
-      >
-        {isLocating ? (
-          <>
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm sm:text-base font-semibold">Localisation...</span>
-          </>
-        ) : (
-          <>
-            <Navigation className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
-            <span className="text-sm sm:text-base font-semibold">Agence la plus proche</span>
-          </>
-        )}
-      </motion.button>
+ 
 
       <FloatingButtons />
     </div>
