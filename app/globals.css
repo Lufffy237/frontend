@@ -364,3 +364,16 @@ body.admin-mode main {
 .admin-layout {
   min-height: 100vh;
 }
+/* ✅ Force Montserrat sur tout le site */
+* {
+  font-family: var(--font-montserrat), 'Montserrat', system-ui, -apple-system, sans-serif !important;
+}
+
+html, body {
+  font-family: var(--font-montserrat), 'Montserrat', system-ui, -apple-system, sans-serif;
+}
+
+/* ✅ Exception : le code reste en police mono pour la lisibilité */
+code, pre, .font-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+}

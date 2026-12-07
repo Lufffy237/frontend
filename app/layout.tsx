@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Montserrat } from 'next/font/google';
 import 'leaflet/dist/leaflet.css';
 import './globals.css';
 import { Toaster } from 'sonner';
 import LayoutWrapper from '@/components/layout/LayoutWrapper';
 
-const inter = Inter({ 
+// ✅ Montserrat remplace Inter — toutes les graisses disponibles
+const montserrat = Montserrat({ 
   subsets: ['latin'],
-  variable: '--font-inter',
+  weight: ['300', '400', '500', '600', '700', '800', '900'],
+  variable: '--font-montserrat',
   display: 'swap',
 });
 
@@ -25,8 +27,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={inter.variable}>
-      <body className="min-h-screen flex flex-col antialiased bg-background text-secondary">
+    <html lang="fr" className={montserrat.variable}>
+      <body className="min-h-screen flex flex-col antialiased bg-background text-secondary" style={{ fontFamily: 'var(--font-montserrat), sans-serif' }}>
         <LayoutWrapper>
           {children}
         </LayoutWrapper>
