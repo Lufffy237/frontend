@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Phone, Mail, Clock, X, Building2, Warehouse } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, X, Building2, Warehouse, ChevronRight } from 'lucide-react';
 
 interface Agency {
   id: string;
@@ -23,7 +23,6 @@ interface CountryData {
   agencies: Agency[];
 }
 
-// ✅ FONCTION DE NORMALISATION : enlève accents + harmonise les tirets/espaces
 function normalizeCountryId(name: string): string {
   return name
     .toLowerCase()
@@ -34,7 +33,6 @@ function normalizeCountryId(name: string): string {
     .replace(/^-|-$/g, '');
 }
 
-// ✅ LISTE FIXE DES 5 PAYS DU RÉSEAU (toujours affichés, même sans agence)
 const ALL_COUNTRIES = [
   { id: 'tchad', displayName: 'TCHAD' },
   { id: 'cameroun', displayName: 'CAMEROUN' },
@@ -43,9 +41,6 @@ const ALL_COUNTRIES = [
   { id: 'congo', displayName: 'CONGO' },
 ];
 
-// ============================================================
-// 🗺️ FORMES SVG DES PAYS (clés SANS ACCENT)
-// ============================================================
 const COUNTRY_PATHS: Record<string, string> = {
   'tchad': 'M35,8 L55,5 L70,8 L80,15 L88,30 L92,50 L90,75 L85,100 L75,125 L65,145 L55,160 L45,168 L35,165 L28,155 L22,140 L18,120 L15,95 L15,70 L18,45 L25,25 Z',
   'cameroun': 'M55,5 L70,3 L80,8 L85,18 L88,30 L85,45 L80,55 L75,65 L72,80 L70,95 L68,110 L65,125 L60,140 L52,150 L42,155 L32,150 L25,140 L20,125 L18,110 L18,90 L20,70 L25,50 L32,35 L42,20 L50,10 Z',
@@ -54,9 +49,6 @@ const COUNTRY_PATHS: Record<string, string> = {
   'congo': 'M35,8 L55,5 L75,8 L90,18 L100,35 L105,55 L102,80 L95,105 L82,125 L68,138 L52,142 L38,138 L25,128 L15,112 L10,92 L10,70 L15,50 L22,30 L30,15 Z',
 };
 
-// ============================================================
-// 🎨 CONFIGURATION DES DRAPEAUX PAR PAYS
-// ============================================================
 const COUNTRY_FLAGS: Record<string, {
   viewBox: string;
   width: number;
@@ -139,9 +131,7 @@ const COUNTRY_FLAGS: Record<string, {
   },
 };
 
-// ============================================================
-// 🧊 COMPOSANT CARTE 3D D'UN PAYS
-// ============================================================
+// ✅ COMPOSANT CARTE 3D (desktop uniquement)
 interface Country3DMapProps {
   countryId: string;
   countryName: string;
@@ -168,7 +158,7 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
 
   return (
     <motion.div
-      className="absolute cursor-pointer group"
+      className="absolute cursor-pointer group hidden md:block"
       style={{ width: `${width}px`, height: `${height}px` }}
       initial={{ opacity: 0, scale: 0 }}
       whileInView={{ opacity: 1, scale: 1 }}
@@ -185,7 +175,6 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
             animation: `float-${countryId} 4s ease-in-out infinite`,
           }}
         >
-          {/* Ombre portée au sol */}
           <div
             className="absolute inset-0 pointer-events-none"
             style={{ transform: 'translateZ(-30px) translateY(20px)', filter: 'blur(25px)', opacity: 0.35 }}
@@ -195,7 +184,6 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
             </svg>
           </div>
 
-          {/* Couches d'extrusion (épaisseur 3D) */}
           {extrusionLayers.map((layer, idx) => (
             <div key={idx} className="absolute inset-0" style={{ transform: `translateZ(${layer.z}px)` }}>
               <svg viewBox={viewBox} className="w-full h-full">
@@ -204,7 +192,6 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
             </div>
           ))}
 
-          {/* Couche supérieure : drapeau */}
           <div
             className="absolute inset-0"
             style={{ transform: 'translateZ(0px)', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
@@ -230,7 +217,6 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
         </div>
       </div>
 
-      {/* Étiquette */}
       <motion.div
         className="absolute bg-white rounded-md shadow-xl px-3 py-1.5 whitespace-nowrap pointer-events-none"
         style={{ left: '50%', transform: 'translateX(-50%)', top: '-15px' }}
@@ -258,6 +244,63 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
   );
 }
 
+// ✅ COMPOSANT LISTE MOBILE (téléphone uniquement)
+interface CountryListItemProps {
+  countryId: string;
+  countryName: string;
+  agencyCount: number;
+  onClick: () => void;
+  animationDelay: number;
+}
+
+function CountryListItem({ countryId, countryName, agencyCount, onClick, animationDelay }: CountryListItemProps) {
+  const flag = COUNTRY_FLAGS[countryId];
+
+  if (!flag) return null;
+
+  const { viewBox, render } = flag;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -20 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.4, delay: animationDelay }}
+      className="md:hidden"
+    >
+      <button
+        onClick={onClick}
+        className="w-full bg-white rounded-xl shadow-soft border border-border p-4 flex items-center gap-4 hover:shadow-medium transition-all active:scale-98 group"
+      >
+        {/* Drapeau SVG du pays */}
+        <div className="w-16 h-12 flex-shrink-0 rounded-lg overflow-hidden shadow-sm">
+          <svg viewBox={viewBox} className="w-full h-full">
+            <defs>
+              <clipPath id={`list-clip-${countryId}`}>
+                <rect x="0" y="0" width="100%" height="100%" rx="8" />
+              </clipPath>
+            </defs>
+            <g clipPath={`url(#list-clip-${countryId})`}>
+              {render()}
+            </g>
+          </svg>
+        </div>
+
+        {/* Infos */}
+        <div className="flex-1 text-left">
+          <h3 className="font-bold text-secondary text-sm md:text-base">{countryName}</h3>
+          <p className="text-xs text-muted mt-0.5">
+            {agencyCount} agence{agencyCount > 1 ? 's' : ''}
+          </p>
+        </div>
+
+        {/* Flèche */}
+        <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#FF6600] group-hover:translate-x-1 transition-all" />
+      </button>
+    </motion.div>
+  );
+}
+
 // ============================================================
 // 🌍 COMPOSANT PRINCIPAL
 // ============================================================
@@ -280,7 +323,6 @@ export function NetworkSection() {
             return acc;
           }, {} as Record<string, Agency[]>);
 
-          // ✅ CORRECTION TYPESCRIPT : cast sur Object.entries AVANT le .map()
           const countriesList: CountryData[] = (Object.entries(grouped) as [string, Agency[]][]).map(([id, agencies]) => ({
             id,
             name: (agencies[0]?.country || id).toUpperCase(),
@@ -298,7 +340,6 @@ export function NetworkSection() {
     fetchAgencies();
   }, []);
 
-  // ✅ Fusion : les 5 pays TOUJOURS présents + agences attachées (0 si aucune)
   const countriesWithAgencies = ALL_COUNTRIES.map((c) => {
     const match = dbCountries.find((db) => db.id === c.id);
     return { ...c, agencies: match ? match.agencies : [] };
@@ -334,6 +375,7 @@ export function NetworkSection() {
 
   return (
     <section className="py-20 md:py-28 bg-gradient-to-b from-gray-200 via-gray-300 to-gray-400 relative overflow-hidden min-h-[700px]">
+      {/* Fond carte du monde */}
       <div className="absolute inset-0 opacity-30">
         <svg viewBox="0 0 1200 700" className="w-full h-full" preserveAspectRatio="xMidYMid slice">
           <g fill="#999" opacity="0.5">
@@ -365,9 +407,27 @@ export function NetworkSection() {
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold text-[#FF6600] uppercase tracking-tight">
             NOUS Y SOMMES
           </h2>
+          <p className="text-sm md:text-base text-gray-600 mt-4 italic">
+            Cliquez sur un pays pour voir nos agences
+          </p>
         </motion.div>
 
-        <div className="relative aspect-[4/3] max-w-4xl mx-auto">
+        {/* ✅ VERSION MOBILE : Liste verticale avec drapeaux */}
+        <div className="md:hidden space-y-3">
+          {countriesWithAgencies.map((country, index) => (
+            <CountryListItem
+              key={country.id}
+              countryId={country.id}
+              countryName={country.displayName}
+              agencyCount={country.agencies.length}
+              onClick={() => setSelectedCountry({ id: country.id, name: country.displayName, agencies: country.agencies })}
+              animationDelay={index * 0.1}
+            />
+          ))}
+        </div>
+
+        {/* ✅ VERSION DESKTOP : Carte 3D flottante */}
+        <div className="hidden md:block relative aspect-[4/3] max-w-4xl mx-auto">
           <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
             {[
               ['tchad', 'cameroun'],
@@ -422,6 +482,7 @@ export function NetworkSection() {
         </div>
       </div>
 
+      {/* Modale (commune mobile + desktop) */}
       <AnimatePresence>
         {selectedCountry && (
           <motion.div
