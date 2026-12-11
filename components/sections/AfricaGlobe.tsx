@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 
 const stats = [
-  { value: '36+', label: "ANNÉES D'EXPÉRIENCE" },
+  { value: '35+', label: "ANNÉES D'EXPÉRIENCE" },
   { value: '5', label: 'Pays' },
   { value: '15+', label: 'Provinces' },
   { value: '40+', label: 'Agences' },

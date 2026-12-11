@@ -33,8 +33,8 @@ export function CraftsmanshipSection() {
                 transition={{ duration: 0.6, delay: 0.3 }}
                 className="text-white text-base md:text-lg leading-relaxed italic max-w-3xl"
               >
-                Redéfinissons votre vision de la perfection. Quand la rigueur rencontre la haute blanchisserie, 
-                la propreté trouve sa plus belle expression. Ici, propre n'a jamais été aussi élégant.
+                Redéfinissons votre vision de la perfection. Quand la rigueursoutend le traitement du linge, 
+                la propreté trouve sa plus belle expression. et donne une allure d'élégance alors on peut dire:"Elegance pressing;propre c'est élégant".
               </motion.p>
             </div>
           </div>

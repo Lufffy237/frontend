@@ -38,23 +38,21 @@ export function ExcellenceSection() {
             transition={{ duration: 0.7, delay: 0.2 }}
           >
             <span className="inline-block text-primary font-bold text-sm tracking-wider mb-4">
-              -DEPUIS 1990
+              
             </span>
 
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6 leading-tight">
-              L'excellence du soin{' '}
-              <span className="text-primary">au quotidien</span>
+              La marche vers{' '}
+              <span className="text-primary">au l'excellence</span>
             </h2>
 
             <p className="text-muted leading-relaxed mb-4">
-              Élégance Pressing met son expertise au service des particuliers, des entreprises 
-              et des institutions en proposant des solutions professionnelles dédiées à l'entretien 
-              et au soin des textiles.
+              ELEGANCE PRESSING  met son expertise au service des particuliers, des entreprises 
+              et des institutions en offrant une  solution professionnelle d'entretien de tout  type de linge .
             </p>
 
             <p className="text-muted leading-relaxed mb-8">
-              Notre approche repose sur une exigence constante de qualité, une organisation rigoureuse 
-              et une attention particulière portée à chaque vêtement qui nous est confié.
+              Sa demarche d'amelioration continue s'apppui sur une exigence constante de la qualité d'une organisation rigoureuse de ses equipes et de l'ecoute de sa clientèle.
             </p>
 
             <Link
