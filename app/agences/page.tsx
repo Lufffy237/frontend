@@ -4,11 +4,12 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, Navigation, MapPin } from 'lucide-react';
+import { Loader2, Navigation } from 'lucide-react';
 import { toast } from 'sonner';
 import dynamicImport from 'next/dynamic';
 
-const AgencyHero = dynamicImport(() => import('@/components/agencies/AgencyHero').then(mod => ({ default: mod.AgencyHero })), { ssr: false, loading: () => <div className="h-64 bg-surface animate-pulse" /> });
+// ✅ AgencyHero caché sur mobile (hidden md:block)
+const AgencyHero = dynamicImport(() => import('@/components/agencies/AgencyHero').then(mod => ({ default: mod.AgencyHero })), { ssr: false, loading: () => <div className="hidden md:block h-64 bg-surface animate-pulse" /> });
 const AgencyFilters = dynamicImport(() => import('@/components/agencies/AgencyFilters').then(mod => ({ default: mod.AgencyFilters })), { ssr: false });
 const AgencyCard = dynamicImport(() => import('@/components/agencies/AgencyCard').then(mod => ({ default: mod.AgencyCard })), { ssr: false });
 const AgencyMap = dynamicImport(() => import('@/components/agencies/AgencyMap').then(mod => ({ default: mod.AgencyMap })), { ssr: false });
@@ -123,7 +124,6 @@ export default function AgenciesPage() {
     setSelectedAgencyId((prev) => (prev === id ? null : id));
   }, []);
 
-  // ✅ FONCTION DE GÉOLOCALISATION (réutilisable)
   const handleFindNearest = useCallback(() => {
     if (typeof window === 'undefined' || typeof navigator === 'undefined' || !navigator.geolocation) {
       toast.error('La géolocalisation n\'est pas supportée par votre navigateur');
@@ -202,8 +202,10 @@ export default function AgenciesPage() {
 
   return (
     <div className="min-h-screen bg-surface">
-      {/* ✅ HERO avec bouton de géolocalisation bien visible */}
-      <AgencyHero onFindNearest={handleFindNearest} stats={globalStats} />
+      {/* ✅ HERO : caché sur mobile, visible sur desktop (md:) */}
+      <div className="hidden md:block">
+        <AgencyHero onFindNearest={handleFindNearest} stats={globalStats} />
+      </div>
 
       {/* ✅ FILTRES */}
       <AgencyFilters
@@ -219,9 +221,8 @@ export default function AgenciesPage() {
         onTypeChange={setSelectedType}
       />
 
-      {/* ✅ SECTION PRINCIPALE : Layout fluide */}
+      {/* ✅ SECTION PRINCIPALE */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 md:py-8">
-        {/* Titre */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-4 md:mb-6">
           <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-secondary mb-1 md:mb-2">
             NOTRE RÉSEAU D'AGENCES
@@ -231,7 +232,6 @@ export default function AgenciesPage() {
           </p>
         </motion.div>
 
-        {/* ✅ GRILLE RESPONSIVE : Liste + Carte */}
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
           
           {/* LISTE DES AGENCES */}
@@ -242,14 +242,12 @@ export default function AgenciesPage() {
             className="lg:col-span-2 w-full"
           >
             <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border">
-              {/* Header avec compteur */}
               <div className="bg-primary text-white px-3 sm:px-4 py-2 sm:py-3">
                 <p className="text-xs sm:text-sm font-semibold">
                   Nombre d'agences : <span className="text-base sm:text-lg font-bold">{filteredAgencies.length}</span>
                 </p>
               </div>
 
-              {/* Liste scrollable */}
               <div className="max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
                 <AnimatePresence mode="popLayout">
                   {filteredAgencies.length > 0 ? (
@@ -301,8 +299,29 @@ export default function AgenciesPage() {
         </div>
       </section>
 
-      {/* ✅ BOUTON FLOTTANT DE GÉOLOCALISATION (toujours visible) */}
- 
+      {/* ✅ BOUTON FLOTTANT DE GÉOLOCALISATION (visible sur mobile) */}
+      <motion.button
+        onClick={handleFindNearest}
+        disabled={isLocating}
+        initial={{ opacity: 0, scale: 0.8 }}
+        animate={{ opacity: 1, scale: 1 }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.95 }}
+        className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-[9999] flex items-center gap-2 px-4 py-3 sm:px-6 sm:py-4 bg-[#FF6600] text-white rounded-full shadow-2xl hover:bg-[#e65c00] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group"
+        title="Trouver l'agence la plus proche"
+      >
+        {isLocating ? (
+          <>
+            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm sm:text-base font-semibold">Localisation...</span>
+          </>
+        ) : (
+          <>
+            <Navigation className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
+            <span className="text-sm sm:text-base font-semibold">Agence la plus proche</span>
+          </>
+        )}
+      </motion.button>
 
       <FloatingButtons />
     </div>
