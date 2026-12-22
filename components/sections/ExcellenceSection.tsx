@@ -43,7 +43,7 @@ export function ExcellenceSection() {
 
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-secondary mb-6 leading-tight">
               La marche vers{' '}
-              <span className="text-primary">au l'excellence</span>
+              <span className="text-primary"> l'excellence</span>
             </h2>
 
             <p className="text-muted leading-relaxed mb-4">

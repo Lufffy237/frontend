@@ -234,7 +234,7 @@ export function Footer() {
                   <p className="text-gray-300 text-xs leading-relaxed">
                     CAYDASA-UNGE, Al lado de Getesa-Los Angeles<br />
                     Tél: 00240 222 221 454 / 00240 222 696 126<br />
-                    E-mail: elegancepressing@gmail.com
+                    E-mail: elegancepressing@yahoo.fr
                   </p>
                 </div>
 
@@ -245,7 +245,7 @@ export function Footer() {
                   <p className="text-gray-300 text-xs leading-relaxed">
                     Moursal à côté de l'immeuble SOTEL TCHAD<br />
                     Tél: +235 66 20 67 79<br />
-                    E-mail: elegancepressingtchad@gmail.com
+                    E-mail: elegancepressing@yahoo.fr
                   </p>
                 </div>
 
@@ -257,7 +257,7 @@ export function Footer() {
                     Avenue Charles De Gaulle N°213 Marché plateau-ville (Ex-trésor)<br />
                     B.P: 11610 BRAZAVILLE<br />
                     Tél: +242 055 024 498 / 068 619 004<br />
-                    E-mail: elegancepressingcongo1@gmail.com
+                    E-mail: elegancepressing@yahoo.fr
                   </p>
                 </div>
 
@@ -269,7 +269,7 @@ export function Footer() {
                     Centre Ville, Face BGD, à côté de l'immeuble CIMA-<br />
                     B.P: 14305 Libreville<br />
                     Tél: +241 07 33 83 80<br />
-                    E-mail: elegancepressinggabon@gmail.com
+                    E-mail: elegancepressing@yahoo.fr
                   </p>
                 </div>
               </div>

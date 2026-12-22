@@ -44,6 +44,6 @@ export interface NavItem {
   export const SOCIAL_LINKS = [
     { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61596974751335', icon: 'facebook' },
     { name: 'Instagram', href: 'https://instagram.com/elegancepressing', icon: 'instagram' },
-    { name: 'LinkedIn', href: 'https://linkedin.com/company/elegancepressing', icon: 'linkedin' },
-    { name: 'WhatsApp', href: 'https://wa.me/237000000000', icon: 'whatsapp' },
+    { name: 'LinkedIn', href: '', icon: 'linkedin' },
+    { name: 'WhatsApp', href: '', icon: 'whatsapp' },
   ];

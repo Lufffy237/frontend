@@ -78,7 +78,7 @@ export interface TeamMember {
     {
       id: '11',
       name: 'M. MATOMBA Charles',
-      role: 'DIRECTEUR ELP Guinée Ã‰quatoriale',
+      role: 'DIRECTEUR ELP Guinée équatoriale',
       image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face',
     },
     {
@@ -101,7 +101,7 @@ export interface TeamMember {
       id: '2',
       name: 'M. KAMDEM Napoleon',
       description:
-        'Spécialiste de l\'hygiène et de l\'assainissement, il supervise nos protocoles de désinfection et de contrôle qualité. Son expertise garantit que chaque pièce traitée par Ã‰légance Pressing respecte les standards internationaux les plus stricts.',
+        'Spécialiste de l\'hygiène et de l\'assainissement, il supervise nos protocoles de désinfection et de contrôle qualité. Son expertise garantit que chaque pièce traitée par Élégance Pressing respecte les standards internationaux les plus stricts.',
       image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=600&h=700&fit=crop&crop=face',
     },
   ];
@@ -110,7 +110,7 @@ export interface TeamMember {
     name: 'L\'Honorable Manfouo David',
     role: 'Fondateur & Président Directeur Général de la Maison ELP',
     image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=700&fit=crop&crop=face',
-    quote: `Lorsque j'ai posé les fondations d'Ã‰légance Pressing en 1990, mon ambition n'était pas seulement de créer une blanchisserie, mais de bÃ¢tir une signature de confiance et de rigueur pour l'Afrique Centrale. Nous avons commencé avec une promesse simple : celle de ne jamais transiger sur la qualité.
+    quote: `Lorsque j'ai posé les fondations d'Élégance Pressing en 1990, mon ambition n'était pas seulement de créer une blanchisserie, mais de bâtir une signature de confiance et de rigueur pour l'Afrique Centrale. Nous avons commencé avec une promesse simple : celle de ne jamais transiger sur la qualité.
   
   En 35 ans d'histoire, notre continent a évolué, et ELP a grandi avec lui, tissant un réseau de près d'une centaine d'agences. Mais au-delà des machines modernes et de notre déploiement, notre véritable fierté réside dans la préservation du geste artisanal et de la confiance que nous accordent au quotidien les familles, les institutions et les grands acteurs économiques. Pour nous, chaque vêtement confié est une responsabilité, et chaque fibre traitée doit refléter notre credo ultime : Propre, c'est élégant.`,
   };

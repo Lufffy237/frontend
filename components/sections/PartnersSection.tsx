@@ -66,7 +66,7 @@ export function PartnersSection() {
           </h2>
           <p className="text-muted text-sm md:text-base max-w-4xl mx-auto leading-relaxed">
             Parce que l'excellence opérationnelle ne souffre aucune approximation, les plus grandes institutions, 
-            entreprises et établissements hôteliers confient le soin de leurs textiles à ELP. Depuis 1990, 
+            entreprises et établissements hôteliers confient le soin de leurs textiles à Élegance Pressing. Depuis 1990, 
             nous garantissons à nos partenaires corporatifs une gestion rigoureuse, un respect strict des délais 
             et des standards de traitement de niveau international.
           </p>

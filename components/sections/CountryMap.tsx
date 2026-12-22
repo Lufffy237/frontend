@@ -41,7 +41,7 @@ export function CountryMap({ country, onClose }: CountryMapProps) {
 
       // Ajouter les tuiles OpenStreetMap
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: 'Â© OpenStreetMap contributors',
+        attribution: ' OpenStreetMap contributors',
         maxZoom: 19,
       }).addTo(map);
 

@@ -34,7 +34,7 @@ export function CraftsmanshipSection() {
                 className="text-white text-base md:text-lg leading-relaxed italic max-w-3xl"
               >
                 Redéfinissons votre vision de la perfection. Quand la rigueursoutend le traitement du linge, 
-                la propreté trouve sa plus belle expression. et donne une allure d'élégance alors on peut dire:"Elegance pressing;propre c'est élégant".
+                la propreté trouve sa plus belle expression. et donne une allure d'élégance alors on peut dire: "Elegance pressing;propre c'est élégant".
               </motion.p>
             </div>
           </div>
