@@ -419,3 +419,14 @@ code, pre, .font-mono {
 .map-3d.animate-float {
   animation: map-float 4s ease-in-out infinite;
 }
+/* Empêche le léger scroll horizontal dû au 100vw du full-bleed */
+html, body { overflow-x: hidden; }
+
+/* (déjà présents) variante globe + halo */
+.map-3d-globe { transform-style: preserve-3d; transform: rotateX(32deg) rotateZ(-8deg) rotateY(0deg); }
+@keyframes map-float-globe {
+  0%, 100% { transform: rotateX(32deg) rotateZ(-8deg) translateY(0px); }
+  50%      { transform: rotateX(32deg) rotateZ(-8deg) translateY(-6px); }
+}
+.map-3d-globe.animate-float { animation: map-float-globe 5s ease-in-out infinite; }
+.orange-glow { filter: drop-shadow(0 0 16px rgba(255,102,0,0.35)) drop-shadow(0 0 40px rgba(255,102,0,0.18)); }
