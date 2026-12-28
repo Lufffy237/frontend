@@ -4,11 +4,10 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Loader2, Navigation } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import dynamicImport from 'next/dynamic';
 
-// ✅ AgencyHero caché sur mobile (hidden md:block)
 const AgencyHero = dynamicImport(() => import('@/components/agencies/AgencyHero').then(mod => ({ default: mod.AgencyHero })), { ssr: false, loading: () => <div className="hidden md:block h-64 bg-surface animate-pulse" /> });
 const AgencyFilters = dynamicImport(() => import('@/components/agencies/AgencyFilters').then(mod => ({ default: mod.AgencyFilters })), { ssr: false });
 const AgencyCard = dynamicImport(() => import('@/components/agencies/AgencyCard').then(mod => ({ default: mod.AgencyCard })), { ssr: false });
@@ -36,7 +35,7 @@ type AgencyType = 'AGENCY' | 'DEPOT';
 export default function AgenciesPage() {
   const [agencies, setAgencies] = useState<Agency[]>([]);
   const [loading, setLoading] = useState(true);
-  
+
   const [search, setSearch] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
@@ -49,24 +48,13 @@ export default function AgenciesPage() {
       try {
         const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
         const targetUrl = `${apiUrl}/api/agencies/public`;
-        
         console.log("🔍 URL appelée par le frontend :", targetUrl);
-
         const res = await fetch(targetUrl);
-        
-        if (!res.ok) {
-          throw new Error(`Erreur HTTP: ${res.status}`);
-        }
-        
+        if (!res.ok) throw new Error(`Erreur HTTP: ${res.status}`);
         const data = await res.json();
-        
         console.log("✅ Réponse du backend :", data);
-
-        if (data.success) {
-          setAgencies(data.data);
-        } else {
-          throw new Error(data.message || 'Erreur inconnue');
-        }
+        if (data.success) setAgencies(data.data);
+        else throw new Error(data.message || 'Erreur inconnue');
       } catch (error) {
         console.error('❌ Erreur de chargement des agences:', error);
         toast.error('Impossible de charger la liste des agences.');
@@ -74,7 +62,6 @@ export default function AgenciesPage() {
         setLoading(false);
       }
     };
-
     fetchAgencies();
   }, []);
 
@@ -99,11 +86,9 @@ export default function AgenciesPage() {
         agency.name.toLowerCase().includes(search.toLowerCase()) ||
         agency.address.toLowerCase().includes(search.toLowerCase()) ||
         agency.city.toLowerCase().includes(search.toLowerCase());
-
       const matchesCountry = selectedCountry === '' || agency.country === selectedCountry;
       const matchesCity = selectedCity === '' || agency.city === selectedCity;
       const matchesType = selectedType === 'ALL' || agency.type === selectedType;
-
       return matchesSearch && matchesCountry && matchesCity && matchesType;
     });
   }, [agencies, search, selectedCountry, selectedCity, selectedType]);
@@ -129,25 +114,20 @@ export default function AgenciesPage() {
       toast.error('La géolocalisation n\'est pas supportée par votre navigateur');
       return;
     }
-
     setIsLocating(true);
     toast.loading('Recherche de l\'agence la plus proche...', { id: 'locate' });
-
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const agenciesWithCoords = agencies.filter(a => a.latitude && a.longitude);
-        
         if (agenciesWithCoords.length === 0) {
           toast.dismiss('locate');
           toast.error('Aucune agence avec des coordonnées GPS disponibles.');
           setIsLocating(false);
           return;
         }
-
         let nearestAgency = agenciesWithCoords[0];
         let minDistance = Infinity;
-
         agenciesWithCoords.forEach((agency) => {
           const R = 6371;
           const dLat = ((agency.latitude! - latitude) * Math.PI) / 180;
@@ -155,13 +135,8 @@ export default function AgenciesPage() {
           const a = Math.sin(dLat / 2) ** 2 + Math.cos((latitude * Math.PI) / 180) * Math.cos((agency.latitude! * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
           const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
           const distance = R * c;
-
-          if (distance < minDistance) {
-            minDistance = distance;
-            nearestAgency = agency;
-          }
+          if (distance < minDistance) { minDistance = distance; nearestAgency = agency; }
         });
-
         toast.dismiss('locate');
         toast.success(`Agence la plus proche : ${nearestAgency.name} (${minDistance.toFixed(1)} km)`, { duration: 4000 });
         setSelectedCountry(nearestAgency.country);
@@ -202,12 +177,11 @@ export default function AgenciesPage() {
 
   return (
     <div className="min-h-screen bg-surface">
-      {/* ✅ HERO : caché sur mobile, visible sur desktop (md:) */}
+      {/* HERO : caché sur mobile */}
       <div className="hidden md:block">
         <AgencyHero onFindNearest={handleFindNearest} stats={globalStats} />
       </div>
 
-      {/* ✅ FILTRES */}
       <AgencyFilters
         search={search}
         onSearchChange={setSearch}
@@ -221,7 +195,6 @@ export default function AgenciesPage() {
         onTypeChange={setSelectedType}
       />
 
-      {/* ✅ SECTION PRINCIPALE */}
       <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 md:py-8">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-4 md:mb-6">
           <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-secondary mb-1 md:mb-2">
@@ -233,12 +206,11 @@ export default function AgenciesPage() {
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 md:gap-6">
-          
-          {/* LISTE DES AGENCES */}
-          <motion.div 
-            initial={{ opacity: 0, x: -20 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 0.5 }} 
+          {/* LISTE */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
             className="lg:col-span-2 w-full"
           >
             <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border">
@@ -247,26 +219,25 @@ export default function AgenciesPage() {
                   Nombre d'agences : <span className="text-base sm:text-lg font-bold">{filteredAgencies.length}</span>
                 </p>
               </div>
-
               <div className="max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
                 <AnimatePresence mode="popLayout">
                   {filteredAgencies.length > 0 ? (
                     filteredAgencies.map((agency) => {
-                      const safeAgency = { 
-                        ...agency, 
-                        province: agency.province || '', 
-                        phone: agency.phone || '', 
-                        email: agency.email || '', 
-                        hours: agency.hours || '', 
-                        latitude: agency.latitude || 0, 
-                        longitude: agency.longitude || 0 
+                      const safeAgency = {
+                        ...agency,
+                        province: agency.province || '',
+                        phone: agency.phone || '',
+                        email: agency.email || '',
+                        hours: agency.hours || '',
+                        latitude: agency.latitude || 0,
+                        longitude: agency.longitude || 0,
                       };
                       return (
-                        <AgencyCard 
-                          key={agency.id} 
-                          agency={safeAgency} 
-                          isSelected={selectedAgencyId === agency.id} 
-                          onSelect={handleSelectAgency} 
+                        <AgencyCard
+                          key={agency.id}
+                          agency={safeAgency}
+                          isSelected={selectedAgencyId === agency.id}
+                          onSelect={handleSelectAgency}
                         />
                       );
                     })
@@ -282,46 +253,24 @@ export default function AgenciesPage() {
           </motion.div>
 
           {/* CARTE */}
-          <motion.div 
-            initial={{ opacity: 0, x: 20 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ duration: 0.5, delay: 0.1 }} 
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
             className="lg:col-span-3 w-full"
           >
-            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[350px] sm:h-[400px] md:h-[500px] lg:h-[600px]">
-              <AgencyMap 
-                agencies={safeAgenciesForMap} 
-                selectedAgencyId={selectedAgencyId} 
-                onSelectAgency={handleSelectAgency} 
+            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[420px] sm:h-[480px] md:h-[560px] lg:h-[640px]">
+              <AgencyMap
+                agencies={safeAgenciesForMap}
+                selectedAgencyId={selectedAgencyId}
+                onSelectAgency={handleSelectAgency}
               />
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ✅ BOUTON FLOTTANT DE GÉOLOCALISATION (visible sur mobile) */}
-      <motion.button
-        onClick={handleFindNearest}
-        disabled={isLocating}
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        className="fixed bottom-24 right-4 sm:bottom-8 sm:right-8 z-[9999] flex items-center gap-2 px-4 py-3 sm:px-6 sm:py-4 bg-[#FF6600] text-white rounded-full shadow-2xl hover:bg-[#e65c00] transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed group"
-        title="Trouver l'agence la plus proche"
-      >
-        {isLocating ? (
-          <>
-            <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm sm:text-base font-semibold">Localisation...</span>
-          </>
-        ) : (
-          <>
-            <Navigation className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" />
-            <span className="text-sm sm:text-base font-semibold">Agence la plus proche</span>
-          </>
-        )}
-      </motion.button>
+      {/* ⛔ Ancien bouton flottant "Agence la plus proche" SUPPRIMÉ */}
 
       <FloatingButtons />
     </div>
