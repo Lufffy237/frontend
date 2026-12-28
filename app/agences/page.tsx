@@ -252,14 +252,14 @@ export default function AgenciesPage() {
             </div>
           </motion.div>
 
-          {/* CARTE */}
+          {/* CARTE : hauteur auto (gérée par AgencyMap en interne) */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
             className="lg:col-span-3 w-full"
           >
-            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border h-[420px] sm:h-[480px] md:h-[560px] lg:h-[640px]">
+            <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border">
               <AgencyMap
                 agencies={safeAgenciesForMap}
                 selectedAgencyId={selectedAgencyId}
@@ -269,8 +269,6 @@ export default function AgenciesPage() {
           </motion.div>
         </div>
       </section>
-
-      {/* ⛔ Ancien bouton flottant "Agence la plus proche" SUPPRIMÉ */}
 
       <FloatingButtons />
     </div>
