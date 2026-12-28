@@ -117,15 +117,20 @@ const COUNTRY_FLAGS: Record<string, {
       </>
     ),
   },
+  // ✅ DRAPEAU CORRIGÉ : République du Congo (Congo-Brazzaville)
+  // Bandes diagonales : VERT (haut-gauche) / JAUNE (centre) / ROUGE (bas-droit)
   'congo': {
     viewBox: '0 0 110 150',
     width: 120,
     height: 160,
     render: () => (
       <>
-        <rect x="0" y="0" width="110" height="150" fill="#007FFF" />
-        <rect x="-30" y="60" width="170" height="30" fill="#F7D84C" transform="rotate(-35 55 75)" />
-        <rect x="-30" y="68" width="170" height="14" fill="#CE1021" transform="rotate(-35 55 75)" />
+        {/* Fond vert (bande supérieure gauche) */}
+        <rect x="0" y="0" width="110" height="150" fill="#009543" />
+        {/* Bande rouge (coin inférieur droit) */}
+        <polygon points="11,150 110,15 110,150" fill="#DC241F" />
+        {/* Bande jaune diagonale (du bas-gauche au haut-droit) */}
+        <polygon points="0,135 99,0 110,0 110,15 11,150 0,150" fill="#FBDE4A" />
       </>
     ),
   },
