@@ -166,7 +166,7 @@ export function GalleryItemCard({ item, index, onLike, onDownload }: GalleryItem
             {item.category === 'distinctions' && (
               <div className="absolute top-3 left-3">
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-white text-xs font-bold shadow-medium">
-                  â˜… DISTINCTION
+                  DISTINCTION
                 </span>
               </div>
             )}

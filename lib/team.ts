@@ -30,7 +30,7 @@ export interface TeamMember {
     {
       id: '3',
       name: 'M. MATOMBA Charles',
-      role: 'DIRECTEUR ELP Guinée Ã‰quatoriale',
+      role: 'DIRECTEUR ELP Guinée Equatoriale',
       image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face',
     },
     {
@@ -54,7 +54,7 @@ export interface TeamMember {
     {
       id: '7',
       name: 'M. MATOMBA Charles',
-      role: 'DIRECTEUR ELP Guinée Ã‰quatoriale',
+      role: 'DIRECTEUR ELP Guinée Equatoriale',
       image: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?w=400&h=400&fit=crop&crop=face',
     },
     {
@@ -78,7 +78,7 @@ export interface TeamMember {
     {
       id: '11',
       name: 'M. MATOMBA Charles',
-      role: 'DIRECTEUR ELP Guinée équatoriale',
+      role: 'DIRECTEUR ELP Guinée Equatoriale',
       image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=400&h=400&fit=crop&crop=face',
     },
     {
@@ -107,8 +107,8 @@ export interface TeamMember {
   ];
   
   export const FOUNDER = {
-    name: 'L\'Honorable Manfouo David',
-    role: 'Fondateur & Président Directeur Général de la Maison ELP',
+    name: 'Mohou Romain',
+    role: 'Directeur general',
     image: 'https://images.unsplash.com/photo-1560250097-0b93528c311a?w=600&h=700&fit=crop&crop=face',
     quote: `Lorsque j'ai posé les fondations d'Élégance Pressing en 1990, mon ambition n'était pas seulement de créer une blanchisserie, mais de bâtir une signature de confiance et de rigueur pour l'Afrique Centrale. Nous avons commencé avec une promesse simple : celle de ne jamais transiger sur la qualité.
   
