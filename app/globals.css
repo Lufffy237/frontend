@@ -377,3 +377,45 @@ html, body {
 code, pre, .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
+/* ===== CARTE 3D — CONFIG EXACTE DU MODÈLE CAMEROUN ===== */
+
+.scene-3d {
+  perspective: 1200px;
+  perspective-origin: 50% 40%;
+}
+
+.map-3d {
+  transform-style: preserve-3d;
+  transform: rotateX(55deg) rotateZ(-15deg) rotateY(5deg);
+}
+
+.layer-3d {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shadow-ground-3d {
+  filter: blur(25px);
+  opacity: 0.35;
+  transform: translateZ(-30px) translateY(20px);
+}
+
+.top-layer-3d {
+  transform: translateZ(0px);
+}
+
+@keyframes map-float {
+  0%, 100% {
+    transform: rotateX(55deg) rotateZ(-15deg) rotateY(5deg) translateY(0px);
+  }
+  50% {
+    transform: rotateX(55deg) rotateZ(-15deg) rotateY(5deg) translateY(-8px);
+  }
+}
+
+.map-3d.animate-float {
+  animation: map-float 4s ease-in-out infinite;
+}

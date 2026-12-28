@@ -41,14 +41,42 @@ const ALL_COUNTRIES = [
   { id: 'congo', displayName: 'CONGO' },
 ];
 
+// ============================================================
+// 🗺️ PATHS — tracés calqués sur les images (repère 0-100)
+// ============================================================
 const COUNTRY_PATHS: Record<string, string> = {
   'tchad': 'M35,8 L55,5 L70,8 L80,15 L88,30 L92,50 L90,75 L85,100 L75,125 L65,145 L55,160 L45,168 L35,165 L28,155 L22,140 L18,120 L15,95 L15,70 L18,45 L25,25 Z',
-  'cameroun': 'M55,5 L70,3 L80,8 L85,18 L88,30 L85,45 L80,55 L75,65 L72,80 L70,95 L68,110 L65,125 L60,140 L52,150 L42,155 L32,150 L25,140 L20,125 L18,110 L18,90 L20,70 L25,50 L32,35 L42,20 L50,10 Z',
-  'guinee-equatoriale': 'M15,25 L35,20 L55,18 L75,20 L90,25 L100,32 L105,40 L100,48 L85,52 L65,54 L45,52 L25,50 L15,45 L10,38 L12,30 Z',
-  'gabon': 'M25,10 L45,5 L65,8 L80,15 L90,28 L95,45 L92,65 L85,85 L72,100 L58,110 L42,112 L28,105 L18,92 L12,75 L12,55 L15,35 L20,20 Z',
-  'congo': 'M35,8 L55,5 L75,8 L90,18 L100,35 L105,55 L102,80 L95,105 L82,125 L68,138 L52,142 L38,138 L25,128 L15,112 L10,92 L10,70 L15,50 L22,30 L30,15 Z',
+
+  // ✅ CAMEROUN — pointe nord, diagonale ouest, bosse verte, encoche droite, queue sud-est
+  'cameroun': 'M71.5,0 L73.5,5 L75.5,10 L76.5,16 L77.5,21 L79.5,25 L82.5,27.5 L83,30.5 L81.5,33 L83.5,38 L87,45 L92,50 L93,54 L91.5,58.5 L88,61.5 L80,63 L79.5,65.5 L84,68.5 L88,71 L87.5,75 L86,79 L88.5,85 L92,93 L96,103 L99,112 L99,119 L93,116.5 L86,115.5 L78,115 L70,114.5 L66,115.5 L58,114.5 L48,114.5 L40,115 L33.5,115.5 L28,115.5 L21,115.5 L18.5,112.5 L16.5,108.5 L15.5,101.5 L12,99.5 L7,96.5 L3,92.5 L1,88.5 L0.5,86 L2.5,83.5 L1.5,80.5 L3.5,78 L6.5,74.5 L10.5,70.5 L15.5,67.5 L20.5,65.5 L25.5,63.5 L28.5,66.5 L32,68.5 L33.5,69.5 L37,64 L41,58 L45,52 L49.5,46 L54,40.5 L58.5,35 L62.5,30 L66,25.5 L68,21 L69.5,15.5 L70.5,10 L71,5 Z',
+
+  // ✅ GUINÉE ÉQUATORIALE — parallélogramme incliné, encoche, coin bas-gauche
+  'guinee-equatoriale': 'M0,16 L8,11 L18,9 L26,9 L27,7 L34,7 L44,5 L56,4 L68,2.5 L80,1.5 L92,0.5 L98,0 L100,6 L101,18 L100,32 L99,46 L97,58 L95,68 L92,74 L84,78 L74,82 L64,86 L56,90 L52,95 L48,91 L42,93 L36,94 L30,96 L24,99 L18,100 L12,98 L7,94 L4,88 L3,80 L2,70 L3,60 L2,50 L3,40 L2,30 L1,22 Z',
+
+  // ✅ GABON — bosse nord, pointe-cape à gauche, encoche verticale au sud
+  'gabon': 'M59,1 L82,1 L84,7 L88,12 L87,20 L92,25 L96,31 L99,39 L100,48 L98,58 L94,68 L89,79 L84,88 L78,94 L70,96 L63,95 L61,94 L60,80 L57,78 L55,92 L48,97 L40,99 L31,99 L24,96 L19,89 L17,80 L13,71 L9,62 L6,56 L0,53 L5,50 L8,45 L10,38 L13,32 L16,28 L27,26 L41,25 L58,24 L58,8 Z',
+
+  // ✅ CONGO — corne inclinée, renflement gauche, crochet côtier, escalier droit
+  'congo': 'M40,8 L44,4 L48,3 L52,6 L56,10 L60,14 L64,18 L67,22 L69,27 L71,32 L73,37 L75,42 L77,47 L78,52 L76,55 L78,58 L76,61 L78,64 L76,67 L78,70 L75,73 L72,76 L69,79 L66,82 L62,86 L58,90 L54,94 L50,97 L46,99 L42,98 L38,95 L34,93 L30,92 L26,90 L22,88 L18,86 L14,84 L10,82 L7,79 L9,76 L13,74 L17,72 L14,68 L10,64 L7,60 L5,56 L6,52 L9,48 L13,44 L17,40 L21,36 L25,32 L29,28 L33,24 L36,19 L38,14 Z',
 };
 
+// ============================================================
+// 🎨 COULEURS D'EXTRUSION PAR PAYS (profonde → surface)
+// ============================================================
+const EXTRUSION_COLORS: Record<string, string[]> = {
+  'tchad':                ['#001233', '#001d52', '#002868', '#003380', '#003d99'],
+  'cameroun':             ['#0a5c36', '#0d6b40', '#107a4a', '#138954', '#16985e'],
+  'guinee-equatoriale':   ['#3d2817', '#5a3d22', '#7a5430', '#9a6d3e', '#b8874d'],
+  'gabon':                ['#005c2b', '#006b32', '#007a38', '#008940', '#009e49'],
+  'congo':                ['#003d1b', '#004d22', '#005c29', '#006b30', '#007a37'],
+};
+
+// Profondeurs des couches (identiques au modèle Cameroun)
+const EXTRUSION_Z = [-15, -12, -9, -6, -3];
+
+// ============================================================
+// 🏳️ DRAPEAUX
+// ============================================================
 const COUNTRY_FLAGS: Record<string, {
   viewBox: string;
   width: number;
@@ -68,75 +96,73 @@ const COUNTRY_FLAGS: Record<string, {
     ),
   },
   'cameroun': {
-    viewBox: '0 0 110 160',
-    width: 140,
-    height: 180,
+    viewBox: '0 0 100 120',
+    width: 105,
+    height: 126,
     render: () => (
       <>
-        <rect x="0" y="0" width="37" height="160" fill="#007A5E" />
-        <rect x="37" y="0" width="36" height="160" fill="#CE1126" />
-        <rect x="73" y="0" width="37" height="160" fill="#FCD116" />
+        <rect x="0" y="0" width="33.5" height="120" fill="#007A3D" />
+        <rect x="33.5" y="0" width="33" height="120" fill="#CE1126" />
+        <rect x="66.5" y="0" width="33.5" height="120" fill="#FCD116" />
         <polygon
-          points="55,66 58.15,75.66 68.32,75.67 60.1,81.66 63.23,91.33 55,85.36 46.77,91.33 49.9,81.66 41.68,75.67 51.85,75.66"
+          points="50,62 53.3,71.5 63.3,71.7 55.3,77.7 58.2,87.3 50,81.6 41.8,87.3 44.7,77.7 36.7,71.7 46.7,71.5"
           fill="#FCD116"
         />
       </>
     ),
   },
   'guinee-equatoriale': {
-    viewBox: '0 0 120 70',
-    width: 130,
-    height: 70,
+    viewBox: '0 0 100 100',
+    width: 120,
+    height: 92,
     render: () => (
       <>
-        <rect x="0" y="0" width="120" height="23.3" fill="#3E9A4D" />
-        <rect x="0" y="23.3" width="120" height="23.4" fill="#FFFFFF" />
-        <rect x="0" y="46.7" width="120" height="23.3" fill="#CE1126" />
-        <polygon points="0,0 32,35 0,70" fill="#0073CE" />
-        <rect x="52" y="26" width="16" height="14" fill="#FFFFFF" stroke="#B0B0B0" strokeWidth="0.6" />
-        <rect x="59" y="33" width="2" height="7" fill="#8B5A2B" />
-        <circle cx="60" cy="31" r="4" fill="#2E7D32" />
-        <circle cx="50" cy="22" r="1.1" fill="#FCD116" />
-        <circle cx="54" cy="20.5" r="1.1" fill="#FCD116" />
-        <circle cx="58" cy="19.8" r="1.1" fill="#FCD116" />
-        <circle cx="62" cy="19.8" r="1.1" fill="#FCD116" />
-        <circle cx="66" cy="20.5" r="1.1" fill="#FCD116" />
-        <circle cx="70" cy="22" r="1.1" fill="#FCD116" />
+        <rect x="0" y="0" width="100" height="40" fill="#3E9A4D" />
+        <rect x="0" y="40" width="100" height="29" fill="#FFFFFF" />
+        <rect x="0" y="69" width="100" height="31" fill="#CE1126" />
+        <polygon points="0,0 26,50 0,100" fill="#0073CE" />
+        <rect x="40" y="42" width="15" height="13" fill="#FFFFFF" stroke="#B0B0B0" strokeWidth="0.6" />
+        <rect x="46" y="48" width="2" height="6" fill="#8B5A2B" />
+        <circle cx="47" cy="46.5" r="3.6" fill="#2E7D32" />
+        <circle cx="38" cy="37.5" r="1.1" fill="#FCD116" />
+        <circle cx="42" cy="36" r="1.1" fill="#FCD116" />
+        <circle cx="46" cy="35.4" r="1.1" fill="#FCD116" />
+        <circle cx="50" cy="35.4" r="1.1" fill="#FCD116" />
+        <circle cx="54" cy="36" r="1.1" fill="#FCD116" />
+        <circle cx="58" cy="37.5" r="1.1" fill="#FCD116" />
       </>
     ),
   },
   'gabon': {
-    viewBox: '0 0 100 120',
-    width: 100,
-    height: 130,
+    viewBox: '0 0 100 100',
+    width: 96,
+    height: 96,
     render: () => (
       <>
-        <rect x="0" y="0" width="100" height="40" fill="#009E49" />
-        <rect x="0" y="40" width="100" height="40" fill="#FCD116" />
-        <rect x="0" y="80" width="100" height="40" fill="#3A75C4" />
+        <rect x="0" y="0" width="100" height="49" fill="#009E49" />
+        <rect x="0" y="49" width="100" height="25" fill="#FCD116" />
+        <rect x="0" y="74" width="100" height="26" fill="#3A75C4" />
       </>
     ),
   },
-  // ✅ DRAPEAU CORRIGÉ : République du Congo (Congo-Brazzaville)
-  // Bandes diagonales : VERT (haut-gauche) / JAUNE (centre) / ROUGE (bas-droit)
+  // ✅ DRAPEAU CONGO-BRAZZAVILLE — diagonale vert/jaune/rouge
   'congo': {
-    viewBox: '0 0 110 150',
-    width: 120,
-    height: 160,
+    viewBox: '0 0 100 105',
+    width: 100,
+    height: 105,
     render: () => (
       <>
-        {/* Fond vert (bande supérieure gauche) */}
-        <rect x="0" y="0" width="110" height="150" fill="#009543" />
-        {/* Bande rouge (coin inférieur droit) */}
-        <polygon points="11,150 110,15 110,150" fill="#DC241F" />
-        {/* Bande jaune diagonale (du bas-gauche au haut-droit) */}
-        <polygon points="0,135 99,0 110,0 110,15 11,150 0,150" fill="#FBDE4A" />
+        <rect x="0" y="0" width="100" height="105" fill="#009543" />
+        <polygon points="0,105 100,0 100,105" fill="#DC241F" />
+        <polygon points="0,75 75,0 100,0 0,105" fill="#FBDE4A" />
       </>
     ),
   },
 };
 
-// ✅ COMPOSANT CARTE 3D (desktop uniquement)
+// ============================================================
+// 🗺️ COMPOSANT CARTE 3D — moteur identique au modèle Cameroun
+// ============================================================
 interface Country3DMapProps {
   countryId: string;
   countryName: string;
@@ -152,14 +178,7 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
   if (!path || !flag) return null;
 
   const { viewBox, width, height, render } = flag;
-
-  const extrusionLayers = [
-    { z: -18, color: '#3d2817' },
-    { z: -14, color: '#5a3d22' },
-    { z: -10, color: '#7a5430' },
-    { z: -6, color: '#9a6d3e' },
-    { z: -3, color: '#b8874d' },
-  ];
+  const colors = EXTRUSION_COLORS[countryId] ?? EXTRUSION_COLORS['guinee-equatoriale'];
 
   return (
     <motion.div
@@ -171,35 +190,41 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
       transition={{ duration: 0.6, delay: animationDelay }}
       onClick={onClick}
     >
-      <div className="relative w-full h-full" style={{ perspective: '1200px' }}>
+      {/* Scène : perspective 1200px (classe CSS .scene-3d)
+          Le scale du hover est ici pour ne PAS entrer en conflit
+          avec l'animation float qui contrôle le transform de .map-3d */}
+      <div className="scene-3d w-full h-full transition-transform duration-500 ease-out group-hover:scale-110">
+
+        {/* Conteneur 3D animé — rotation + flottement via la classe CSS */}
         <div
-          className="relative w-full h-full transition-transform duration-500 ease-out group-hover:scale-110"
-          style={{
-            transformStyle: 'preserve-3d',
-            transform: 'rotateX(55deg) rotateZ(-15deg) rotateY(5deg)',
-            animation: `float-${countryId} 4s ease-in-out infinite`,
-          }}
+          className="map-3d animate-float relative w-full h-full"
+          style={{ animationDelay: `${animationDelay}s` }}
         >
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{ transform: 'translateZ(-30px) translateY(20px)', filter: 'blur(25px)', opacity: 0.35 }}
-          >
+
+          {/* ===== OMBRE PORTÉE AU SOL ===== */}
+          <div className="layer-3d shadow-ground-3d pointer-events-none">
             <svg viewBox={viewBox} className="w-full h-full">
               <path d={path} fill="rgba(0,0,0,0.6)" />
             </svg>
           </div>
 
-          {extrusionLayers.map((layer, idx) => (
-            <div key={idx} className="absolute inset-0" style={{ transform: `translateZ(${layer.z}px)` }}>
+          {/* ===== COUCHES D'EXTRUSION (épaisseur) ===== */}
+          {EXTRUSION_Z.map((z, idx) => (
+            <div
+              key={idx}
+              className="layer-3d"
+              style={{ transform: `translateZ(${z}px)` }}
+            >
               <svg viewBox={viewBox} className="w-full h-full">
-                <path d={path} fill={layer.color} />
+                <path d={path} fill={colors[idx]} />
               </svg>
             </div>
           ))}
 
+          {/* ===== COUCHE SUPÉRIEURE — DRAPEAU ===== */}
           <div
-            className="absolute inset-0"
-            style={{ transform: 'translateZ(0px)', filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.3))' }}
+            className="layer-3d top-layer-3d"
+            style={{ filter: 'drop-shadow(0 4px 8px rgba(0,0,0,0.2))' }}
           >
             <svg viewBox={viewBox} className="w-full h-full">
               <defs>
@@ -212,16 +237,24 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
                   <stop offset="100%" stopColor="rgba(0,0,0,0.1)" />
                 </linearGradient>
               </defs>
+
               <g clipPath={`url(#clip-${countryId})`}>
                 {render()}
                 <rect x="0" y="0" width="100%" height="100%" fill={`url(#shine-${countryId})`} />
               </g>
-              <path d={path} fill="none" stroke="rgba(255,255,255,0.9)" strokeWidth="1.5" />
+
+              <path
+                d={path}
+                fill="none"
+                stroke="rgba(0,0,0,0.15)"
+                strokeWidth="1.5"
+              />
             </svg>
           </div>
         </div>
       </div>
 
+      {/* ===== ÉTIQUETTE DU PAYS ===== */}
       <motion.div
         className="absolute bg-white rounded-md shadow-xl px-3 py-1.5 whitespace-nowrap pointer-events-none"
         style={{ left: '50%', transform: 'translateX(-50%)', top: '-15px' }}
@@ -238,18 +271,13 @@ function Country3DMap({ countryId, countryName, agencyCount, onClick, animationD
           {countryName}
         </div>
       </motion.div>
-
-      <style>{`
-        @keyframes float-${countryId} {
-          0%, 100% { transform: rotateX(55deg) rotateZ(-15deg) rotateY(5deg) translateY(0px); }
-          50% { transform: rotateX(55deg) rotateZ(-15deg) rotateY(5deg) translateY(-8px); }
-        }
-      `}</style>
     </motion.div>
   );
 }
 
-// ✅ COMPOSANT LISTE MOBILE (téléphone uniquement)
+// ============================================================
+// 📱 COMPOSANT LISTE MOBILE
+// ============================================================
 interface CountryListItemProps {
   countryId: string;
   countryName: string;
@@ -260,9 +288,7 @@ interface CountryListItemProps {
 
 function CountryListItem({ countryId, countryName, agencyCount, onClick, animationDelay }: CountryListItemProps) {
   const flag = COUNTRY_FLAGS[countryId];
-
   if (!flag) return null;
-
   const { viewBox, render } = flag;
 
   return (
@@ -277,29 +303,17 @@ function CountryListItem({ countryId, countryName, agencyCount, onClick, animati
         onClick={onClick}
         className="w-full bg-white rounded-xl shadow-soft border border-border p-4 flex items-center gap-4 hover:shadow-medium transition-all active:scale-98 group"
       >
-        {/* Drapeau SVG du pays */}
         <div className="w-16 h-12 flex-shrink-0 rounded-lg overflow-hidden shadow-sm">
           <svg viewBox={viewBox} className="w-full h-full">
-            <defs>
-              <clipPath id={`list-clip-${countryId}`}>
-                <rect x="0" y="0" width="100%" height="100%" rx="8" />
-              </clipPath>
-            </defs>
-            <g clipPath={`url(#list-clip-${countryId})`}>
-              {render()}
-            </g>
+            <g>{render()}</g>
           </svg>
         </div>
-
-        {/* Infos */}
         <div className="flex-1 text-left">
           <h3 className="font-bold text-secondary text-sm md:text-base">{countryName}</h3>
           <p className="text-xs text-muted mt-0.5">
             {agencyCount} agence{agencyCount > 1 ? 's' : ''}
           </p>
         </div>
-
-        {/* Flèche */}
         <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-[#FF6600] group-hover:translate-x-1 transition-all" />
       </button>
     </motion.div>
@@ -417,7 +431,7 @@ export function NetworkSection() {
           </p>
         </motion.div>
 
-        {/* ✅ VERSION MOBILE : Liste verticale avec drapeaux */}
+        {/* VERSION MOBILE */}
         <div className="md:hidden space-y-3">
           {countriesWithAgencies.map((country, index) => (
             <CountryListItem
@@ -431,7 +445,7 @@ export function NetworkSection() {
           ))}
         </div>
 
-        {/* ✅ VERSION DESKTOP : Carte 3D flottante */}
+        {/* VERSION DESKTOP : cartes 3D */}
         <div className="hidden md:block relative aspect-[4/3] max-w-4xl mx-auto">
           <svg className="absolute inset-0 w-full h-full pointer-events-none" style={{ zIndex: 1 }}>
             {[
@@ -487,7 +501,7 @@ export function NetworkSection() {
         </div>
       </div>
 
-      {/* Modale (commune mobile + desktop) */}
+      {/* Modale */}
       <AnimatePresence>
         {selectedCountry && (
           <motion.div
