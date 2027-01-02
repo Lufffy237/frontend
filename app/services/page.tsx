@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import { motion } from 'framer-motion';
-import Link from 'next/link';
-import { SERVICES } from '@/lib/services';
-import { ServiceItem } from '@/components/services/ServiceItem';
-import { FloatingButtons } from '@/components/services/FloatingButtons';
+import { motion } from "framer-motion";
+import Link from "next/link";
+import { SERVICES } from "@/lib/services";
+import { ServiceItem } from "@/components/services/ServiceItem";
+import { FloatingButtons } from "@/components/services/FloatingButtons";
 
 export default function ServicesPage() {
   return (
@@ -15,7 +15,7 @@ export default function ServicesPage() {
           className="absolute inset-0 bg-cover bg-center"
           style={{
             backgroundImage:
-              'url(https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=1920&h=800&fit=crop)',
+              "url(https://images.unsplash.com/photo-1582735689369-4fe89db7114c?w=1920&h=800&fit=crop)",
           }}
         >
           <div className="absolute inset-0 bg-primary/85" />
@@ -43,7 +43,16 @@ export default function ServicesPage() {
             transition={{ duration: 0.6 }}
             className="text-muted leading-relaxed text-base md:text-lg"
           >
-            Depuis 1990, ELEGANCE PRESSING  met son savoir-faire  au serE son aimable clientèle au cameroun et dans des pays de la sous region. Notre maison s'appuie sur des infrastructures de pointe, un personnel hautement qualifié et une logistique intégrée grâce à un important parc automobile de relais rapide. Fort d'un réseau de près d'une centaine d'agences et de dépôts en Afrique Centrale (Cameroun, Tchad, Guinée Équatoriale, Congo et Gabon), ELP est aujourd'hui reconnu comme un label de prestige et le leader incontournable de son secteur.
+            Depuis 1990, ELEGANCE PRESSING met son savoir-faire au service de
+            son aimable clientèle, au Cameroun et dans plusieurs pays de la
+            sous-région. Notre maison s'appuie sur des infrastructures de
+            pointe, un personnel hautement qualifié ainsi qu'une logistique
+            intégrée, soutenue par un important parc automobile garantissant un
+            service de proximité et une grande réactivité. Fort d'un réseau de
+            près d'une centaine d'agences et de dépôts répartis en Afrique
+            centrale (Cameroun, Tchad, Guinée équatoriale, Congo et Gabon),
+            ELEGANCE PRESSING s'impose aujourd'hui comme une marque de prestige
+            et le leader incontournable de son secteur d'activité.
           </motion.p>
         </div>
       </section>

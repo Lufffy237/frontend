@@ -32,6 +32,16 @@ interface Agency {
 
 type AgencyType = 'AGENCY' | 'DEPOT';
 
+// ✅ Helper : normalise une chaîne pour la recherche (minuscules, sans accents)
+const normalize = (str: string | null | undefined): string => {
+  if (!str) return '';
+  return str
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+};
+
 export default function AgenciesPage() {
   const [agencies, setAgencies] = useState<Agency[]>([]);
   const [loading, setLoading] = useState(true);
@@ -79,16 +89,26 @@ export default function AgenciesPage() {
     return cities.sort();
   }, [agencies, selectedCountry]);
 
+  // ✅ RECHERCHE AMÉLIORÉE : nom, ville, adresse, province, pays, téléphone, email
   const filteredAgencies = useMemo(() => {
+    const searchLower = normalize(search);
+
     return agencies.filter((agency) => {
+      // Si pas de recherche → tous passent
       const matchesSearch =
-        search === '' ||
-        agency.name.toLowerCase().includes(search.toLowerCase()) ||
-        agency.address.toLowerCase().includes(search.toLowerCase()) ||
-        agency.city.toLowerCase().includes(search.toLowerCase());
+        searchLower === '' ||
+        normalize(agency.name).includes(searchLower) ||
+        normalize(agency.address).includes(searchLower) ||
+        normalize(agency.city).includes(searchLower) ||
+        normalize(agency.province).includes(searchLower) ||
+        normalize(agency.country).includes(searchLower) ||
+        normalize(agency.phone).includes(searchLower) ||
+        normalize(agency.email).includes(searchLower);
+
       const matchesCountry = selectedCountry === '' || agency.country === selectedCountry;
       const matchesCity = selectedCity === '' || agency.city === selectedCity;
       const matchesType = selectedType === 'ALL' || agency.type === selectedType;
+
       return matchesSearch && matchesCountry && matchesCity && matchesType;
     });
   }, [agencies, search, selectedCountry, selectedCity, selectedType]);
@@ -193,6 +213,7 @@ export default function AgenciesPage() {
         onCityChange={setSelectedCity}
         selectedType={selectedType}
         onTypeChange={setSelectedType}
+        resultsCount={filteredAgencies.length}
       />
 
       <section className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8 py-6 md:py-8">
@@ -214,10 +235,19 @@ export default function AgenciesPage() {
             className="lg:col-span-2 w-full"
           >
             <div className="bg-white rounded-lg shadow-soft overflow-hidden border border-border">
-              <div className="bg-primary text-white px-3 sm:px-4 py-2 sm:py-3">
+              <div className="bg-primary text-white px-3 sm:px-4 py-2 sm:py-3 flex items-center justify-between">
                 <p className="text-xs sm:text-sm font-semibold">
                   Nombre d'agences : <span className="text-base sm:text-lg font-bold">{filteredAgencies.length}</span>
                 </p>
+                {search && (
+                  <button
+                    onClick={() => setSearch('')}
+                    className="text-xs bg-white/20 hover:bg-white/30 px-2 py-1 rounded transition-colors"
+                    title="Effacer la recherche"
+                  >
+                    ✕ Effacer
+                  </button>
+                )}
               </div>
               <div className="max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[600px] overflow-y-auto">
                 <AnimatePresence mode="popLayout">
@@ -243,8 +273,24 @@ export default function AgenciesPage() {
                     })
                   ) : (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-6 sm:p-8 text-center">
-                      <p className="text-sm sm:text-base text-muted">Aucune agence publiée pour le moment.</p>
-                      <p className="text-xs sm:text-sm text-muted mt-2">Connectez-vous au panneau d'administration pour en ajouter une.</p>
+                      {search ? (
+                        <>
+                          <p className="text-sm sm:text-base text-muted font-semibold">
+                            Aucune agence trouvée pour « {search} »
+                          </p>
+                          <button
+                            onClick={() => setSearch('')}
+                            className="mt-3 text-xs text-primary hover:underline"
+                          >
+                            Réinitialiser la recherche
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <p className="text-sm sm:text-base text-muted">Aucune agence publiée pour le moment.</p>
+                          <p className="text-xs sm:text-sm text-muted mt-2">Connectez-vous au panneau d'administration pour en ajouter une.</p>
+                        </>
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>

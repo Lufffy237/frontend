@@ -12,7 +12,7 @@ export interface Service {
       id: 'blanchisserie',
       title: 'LA BLANCHISSERIE',
       description:
-        'C\'est un nettoyage humide avec l\'utilisation des détergents,de detachqnts et de désinfectants',
+        'C\'est un nettoyage humide avec l\'utilisation des détergents, de détachants et de désinfectants',
       image: 'https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=800&h=600&fit=crop',
       slug: 'blanchisserie',
     },
